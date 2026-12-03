@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pickleball Championship</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: courtside scoreboard for casual office games — loud numbers, calm everything else.
+   IDEA: the umpire's scoreboard plus the noticeboard fixture list by the court.
+   PICTURE: the live scoreboard, split down the centre line, with huge tap targets and a serve marker.
+   COLOUR and TYPE: court blue, kitchen-line white, optic ball yellow accent; Barlow Condensed numerals + Barlow.
+   LAYOUT: blue header band, tabs, one view at a time; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fb,#0a1626);--card:light-dark(#fff,#11233b);--ink:light-dark(#0c1a2c,#eef3fa);--mute:light-dark(#5a6b80,#9db0c8);
+--line:light-dark(#dbe3ee,#203752);--soft:light-dark(#eef3f9,#152a45);--court:#1d5aa6;--court2:#15467f;--ball:#d8ef1e;--ballink:#1a2300;--win:light-dark(#0e7a45,#4fd28f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 16px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--ball);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--court);color:#fff;border:0;font-weight:700}
+.yel{background:var(--ball);color:var(--ballink);border:0;font-weight:700}
+select,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%}
+header{background:var(--court);color:#fff;padding:20px max(4vw,16px) 0;position:relative}
+header::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--ball)}
+.hrow{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:0 auto}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.02;font-weight:800;text-wrap:balance}
+.sub{opacity:.85;margin:4px 0 0}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:14px;opacity:.9}.dot{width:9px;height:9px;border-radius:50%;background:#94a3b8}.dot.ok{background:var(--ball)}.dot.err{background:#f87171}
+nav{display:flex;gap:4px;max-width:1240px;margin:16px auto 0;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;opacity:.8}
+nav a[aria-current]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.note{padding:10px 14px;border-radius:10px;background:light-dark(#fff8db,#2a2408);color:light-dark(#5c4300,#fde68a);font-size:14px;margin-bottom:16px}
+h2{font-size:28px;margin:0 0 12px;line-height:1.1}h3{font-size:20px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* segmented choices */
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-width:64px}
+.seg button[aria-pressed=true]{background:var(--court);color:#fff;border-color:var(--court);font-weight:700}
+.field{margin-bottom:16px}.field>.lab{display:block;font-weight:600;margin-bottom:6px}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:start}
+.teams .vs{font-family:"Barlow Condensed";font-weight:800;font-size:24px;padding-top:30px;color:var(--mute)}
+.teams .t{display:grid;gap:8px}
+@media(max-width:600px){.teams{grid-template-columns:minmax(0,1fr)}.teams .vs{padding:0;text-align:center}}
+.chk{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--court)}
+/* scoreboard */
+.board{background:var(--court2);border-radius:20px;color:#fff;overflow:hidden;box-shadow:0 18px 40px -20px rgba(10,30,60,.6)}
+.btop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 20px;background:rgba(0,0,0,.18);font-size:15px}
+.halves{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.halves::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:rgba(255,255,255,.85);transform:translateX(-50%)}
+.half{padding:16px 14px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.pname{font-family:"Barlow Condensed";font-size:clamp(20px,3.2vw,30px);font-weight:700;line-height:1.1;min-height:2.3em;display:flex;align-items:center;justify-content:center}
+.srv{min-height:28px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;color:var(--ball)}
+.srv i{width:16px;height:16px;border-radius:50%;background:var(--ball);box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
+.big{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(96px,18vw,190px);line-height:.9;font-variant-numeric:tabular-nums}
+.half.lead .big{color:var(--ball)}
+.hit{width:100%;max-width:300px;min-height:84px;font-size:30px;font-weight:800;font-family:"Barlow Condensed";background:var(--ball);color:var(--ballink);border:0;border-radius:16px;box-shadow:0 6px 0 #9fb20d;touch-action:manipulation;line-height:1.05}
+.hit:active{transform:translateY(4px);box-shadow:0 2px 0 #9fb20d}
+.call{text-align:center;padding:14px 20px 4px;font-family:"Barlow Condensed";font-weight:800;font-size:clamp(30px,5vw,44px);letter-spacing:.02em}
+.call small{display:block;font-family:Barlow;font-weight:500;font-size:14px;opacity:.75;letter-spacing:0}
+.hint{text-align:center;padding:0 20px 12px;color:var(--ball);font-weight:600;min-height:1.4em}
+.bfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,.15)}
+.bfoot button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
+.bfoot button.solid{background:#fff;color:var(--court2);border:0;font-weight:700}
+.preset{padding:14px 20px;border-top:1px solid rgba(255,255,255,.15);display:grid;gap:10px;justify-items:center}
+.preset .seg button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.preset .seg button[aria-pressed=true]{background:#fff;color:var(--court2);border-color:#fff}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.live{background:var(--ball);color:var(--ballink)}.chip.done{background:light-dark(#dcf3e6,#0f3b26);color:var(--win)}.chip.pend{background:var(--soft);color:var(--mute)}.chip.fmt{background:var(--soft);color:var(--ink)}
+/* lists */
+.list{list-style:none;margin:0;padding:0}
+.fx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.fx:last-child{border:0}
+.fx .who{font-weight:600}.fx .who .w{color:var(--win)}
+.fx .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;grid-column:1}
+.fx .act{grid-row:1/span 2;grid-column:2;display:flex;gap:8px;align-items:center}
+.fx .sc{font-family:"Barlow Condensed";font-weight:800;font-size:24px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.q td{background:light-dark(#f7fbe0,#1b2a0f)}
+.rk{font-family:"Barlow Condensed";font-size:22px;font-weight:800;width:2em}
+.scroll{overflow-x:auto}
+.confirm{display:none;gap:8px;flex-wrap:wrap;align-items:center}.confirm.on{display:inline-flex}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 12px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+dl.rules{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px 18px;margin:0}dl.rules dt{font-weight:700}dl.rules dd{margin:0}
+@media(max-width:600px){dl.rules{grid-template-columns:minmax(0,1fr)}dl.rules dd{margin-bottom:8px}.half{padding:14px 8px}.hit{min-height:76px;font-size:26px}table{font-size:14px}th,td{padding:8px 5px}.hide-s{display:none}.fx{grid-template-columns:minmax(0,1fr)}.fx .act{grid-row:auto;grid-column:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div>
+      <h1>Pickleball Championship</h1>
+      <p class="sub" id="sub">Lunchtime and after-work games · live scores</p>
+    </div>
+    <span class="row" style="gap:12px"><button type="button" id="pinBtn" class="yel" hidden>Score games</button><span class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Connecting…</span></span></span>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#play">Play</a><a href="#fixtures">Fixtures</a><a href="#new">New game</a><a href="#ladder">Ladder</a><a href="#players">Players</a><a href="#rules">How it works</a>
+  </nav>
+</header>
+<main>
+  <div id="cfgNote" class="note" hidden>This copy hasn't been connected to a Firebase database yet. Paste your Firebase settings into the FIREBASE_CONFIG section near the bottom of this file.</div>
+  <div id="offNote" class="note" hidden>Can't reach the live scores right now. Check your connection; it will reconnect by itself.</div>
+  <div id="pinCard" class="card" hidden style="margin-bottom:20px;max-width:560px">
+    <h3>Scorer PIN</h3>
+    <p class="small muted" style="margin-top:0" id="pinHelp">Anyone with the link can watch. To score games, enter the PIN the organiser shared. You only need to do this once on each phone.</p>
+    <form id="pinForm" class="row"><input type="text" id="pinIn" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="Scorer PIN" style="flex:1 1 160px;max-width:220px"><button class="pri" type="submit">Unlock scoring</button><button type="button" id="pinClose">Not now</button></form>
+    <p class="small" id="pinMsg" role="status"></p>
+  </div>
+
+  <!-- PLAY -->
+  <section class="view" id="v-play">
+    <div id="noGame" class="card" hidden>
+      <h2>Pick a game to score</h2>
+      <p class="muted" style="margin-top:-4px">Choose a fixture below or start a new game.</p>
+      <div class="row" style="margin-bottom:12px"><a href="#new"><button class="pri" type="button" tabindex="-1">New game</button></a></div>
+      <ul class="list" id="quickList"></ul>
+    </div>
+    <div id="gameWrap" hidden>
+      <div class="row" style="margin-bottom:14px;justify-content:space-between">
+        <button id="backBtn" type="button">← All fixtures</button>
+        <span class="small muted" id="gLabel"></span>
+      </div>
+      <div class="board">
+        <div class="btop"><span id="fmtTxt"></span><span id="stChip"></span></div>
+        <div class="halves">
+          <div class="half" id="h0"><div class="pname" id="n0"></div><div class="srv" id="sv0"></div><div class="big num" id="s0">0</div><button class="hit" data-t="0" type="button"></button></div>
+          <div class="half" id="h1"><div class="pname" id="n1"></div><div class="srv" id="sv1"></div><div class="big num" id="s1">0</div><button class="hit" data-t="1" type="button"></button></div>
+        </div>
+        <div class="call" id="call"></div>
+        <div class="hint" id="hint"></div>
+        <div class="preset" id="preset">
+          <div class="small" style="opacity:.8">Before the first point you can change the format</div>
+          <div class="seg" id="pTarget"></div>
+          <div class="seg" id="pScoring"></div>
+          <div class="seg" id="pBy2"></div>
+        </div>
+        <div class="bfoot">
+          <button id="undoBtn" class="solid" type="button">Undo</button>
+          <button id="swapBtn" type="button">Other side serves first</button>
+          <button id="rematchBtn" class="solid" type="button">Rematch</button>
+          <button id="nextBtn" type="button">Next fixture</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIXTURES -->
+  <section class="view" id="v-fixtures">
+    <div class="filters">
+      <select id="fMode" aria-label="Mode"><option value="">1v1 and 2v2</option><option value="1v1">1v1 only</option><option value="2v2">2v2 only</option></select>
+      <select id="fPl" aria-label="Player"><option value="">All players</option></select>
+      <select id="fSt" aria-label="Status"><option value="open">To play and live</option><option value="done">Completed</option><option value="">Everything</option></select>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2 id="fxTitle">Fixtures</h2><ul class="list" id="fxList"></ul></div>
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <h3>Add fixtures</h3>
+          <p class="small muted" style="margin-top:0">Add one game, or generate a set and play them whenever people are free.</p>
+          <div class="row"><a href="#new"><button class="pri" type="button" tabindex="-1">New game</button></a><button id="genOpen" type="button">Generate fixtures</button></div>
+        </div>
+        <div class="card" id="genCard" hidden>
+          <h3>Generate fixtures</h3>
+          <div class="field"><span class="lab">Mode</span><div class="seg" id="gMode"></div></div>
+          <div class="field"><span class="lab">Format</span><div class="seg" id="gTarget" style="margin-bottom:6px"></div><div class="seg" id="gScoring" style="margin-bottom:6px"></div><div class="seg" id="gBy2"></div></div>
+          <div class="field"><span class="lab">Who's in</span><div class="checks" id="gPlayers"></div></div>
+          <p class="small muted" id="gHelp"></p>
+          <div class="row"><button class="pri" id="genGo" type="button">Add fixtures</button><button id="genClose" type="button">Close</button></div>
+          <p class="small" id="gMsg" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW GAME -->
+  <section class="view" id="v-new">
+    <div class="card" style="max-width:760px">
+      <h2>New game</h2>
+      <div class="field"><span class="lab">Mode</span><div class="seg" id="nMode"></div></div>
+      <div class="field"><span class="lab">Teams</span>
+        <div class="teams"><div class="t" id="tA"></div><div class="vs">v</div><div class="t" id="tB"></div></div>
+        <button id="shuffleBtn" type="button" style="margin-top:10px">Random teams</button>
+      </div>
+      <div class="field"><span class="lab">First to</span><div class="seg" id="nTarget"></div></div>
+      <div class="field"><span class="lab">Scoring</span><div class="seg" id="nScoring"></div><p class="small muted" style="margin:6px 0 0" id="nScoreHelp"></p></div>
+      <div class="field"><span class="lab">Win by 2</span><div class="seg" id="nBy2"></div></div>
+      <p class="small" id="nErr" role="alert" style="color:#dc2626"></p>
+      <div class="row"><button class="yel" id="playNow" type="button">Start game now</button><button class="pri" id="addLater" type="button">Add to fixtures</button></div>
+    </div>
+  </section>
+
+  <!-- LADDER -->
+  <section class="view" id="v-ladder">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Ladder</h2><div class="seg" id="lMode"></div></div>
+      <p class="muted small" style="margin-top:0">Every finished game counts, whatever its format. Ranked by wins, then points difference, then points scored. Doubles results count for both partners. Finals games aren't counted.</p>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Player</th><th class="n">P</th><th class="n">W</th><th class="n">L</th><th class="n hide-s">Win %</th><th class="n hide-s">For</th><th class="n hide-s">Ag.</th><th class="n">Diff</th></tr></thead><tbody id="ladder"></tbody></table></div>
+    </div>
+    <div class="card" style="margin-top:20px" id="finCard">
+      <h3>Finals</h3>
+      <p class="small muted" id="finTxt"></p>
+      <div class="row"><button class="pri" id="finBtn" type="button"></button></div>
+    </div>
+  </section>
+
+  <!-- PLAYERS -->
+  <section class="view" id="v-players">
+    <div class="card" style="max-width:640px">
+      <h2>Players</h2>
+      <form id="addPl" class="row" style="margin-bottom:12px"><input type="text" id="plName" placeholder="Add a player" maxlength="40" aria-label="Player name" style="flex:1 1 220px"><button class="pri" type="submit">Add</button></form>
+      <div id="plList"></div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section class="view" id="v-rules">
+    <div class="card">
+      <h2>How it works</h2>
+      <dl class="rules">
+        <dt>Modes</dt><dd>1v1 singles or 2v2 doubles. Doubles results count towards both partners on the ladder.</dd>
+        <dt>First to</dt><dd>3, 5 or 11 points. With "win by 2" on, play continues until someone leads by two.</dd>
+        <dt>Server scoring</dt><dd>Traditional side-out scoring: only the serving side can win a point. Tap "Won rally" for whoever won the rally and the app works out whether it's a point or a side-out. In doubles it tracks server 1 and 2 (the first serve of the game starts at server 2) and shows the score call, e.g. 4–2–1.</dd>
+        <dt>Rally scoring</dt><dd>Every rally wins a point, whoever served. Tap +1 for whoever won it; the serve passes to the rally winner.</dd>
+        <dt>Scoring a game</dt><dd>Open a fixture, tap for each rally, and the game finishes by itself when someone reaches the target. Undo steps back one rally, even after the game has finished.</dd>
+        <dt>Fixtures</dt><dd>No times. Play any fixture whenever people are free at lunch or after work. The list keeps them in order so the next game is always obvious.</dd>
+        <dt>Sharing</dt><dd>Everyone with the link sees scores live, no sign-in needed. Scoring needs the scorer PIN, entered once per phone. One scorer per game avoids clashing taps.</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getDatabase,ref,onValue,set,remove,get} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+/* ======== FIREBASE_CONFIG: paste the firebaseConfig values from your Firebase project here ======== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBOnIZiCIVSmF-Uokwe1eja7zN1amSmEd4",
+  authDomain: "pickleball-d5377.firebaseapp.com",
+  databaseURL: "https://pickleball-d5377-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "pickleball-d5377",
+  storageBucket: "pickleball-d5377.firebasestorage.app",
+  messagingSenderId: "965253723185",
+  appId: "1:965253723185:web:8e088c7aeec40b84631110"
+};
+/* ================================================================================================ */
+
+const SEED={"fx":[["Laurence","Jerry Whitehead"],["Keaton Napier","Connor Napier"],["Arlen Davis","Stuart Lindqvist"],["Baxter Stead","Reuben Wallace"],["Gavan Lindqvist","Logan Wallace"],["Laurence","Connor Napier"],["Jerry Whitehead","Stuart Lindqvist"],["Keaton Napier","Reuben Wallace"],["Arlen Davis","Logan Wallace"],["Baxter Stead","Gavan Lindqvist"],["Laurence","Stuart Lindqvist"],["Connor Napier","Reuben Wallace"],["Jerry Whitehead","Logan Wallace"],["Keaton Napier","Gavan Lindqvist"],["Arlen Davis","Baxter Stead"],["Laurence","Reuben Wallace"],["Stuart Lindqvist","Logan Wallace"],["Connor Napier","Gavan Lindqvist"],["Jerry Whitehead","Baxter Stead"],["Keaton Napier","Arlen Davis"],["Laurence","Logan Wallace"],["Reuben Wallace","Gavan Lindqvist"],["Stuart Lindqvist","Baxter Stead"],["Connor Napier","Arlen Davis"],["Jerry Whitehead","Keaton Napier"],["Laurence","Gavan Lindqvist"],["Logan Wallace","Baxter Stead"],["Reuben Wallace","Arlen Davis"],["Stuart Lindqvist","Keaton Napier"],["Connor Napier","Jerry Whitehead"],["Laurence","Baxter Stead"],["Gavan Lindqvist","Arlen Davis"],["Logan Wallace","Keaton Napier"],["Reuben Wallace","Jerry Whitehead"],["Stuart Lindqvist","Connor Napier"],["Laurence","Arlen Davis"],["Baxter Stead","Keaton Napier"],["Gavan Lindqvist","Jerry Whitehead"],["Logan Wallace","Connor Napier"],["Reuben Wallace","Stuart Lindqvist"],["Laurence","Keaton Napier"],["Arlen Davis","Jerry Whitehead"],["Baxter Stead","Connor Napier"],["Gavan Lindqvist","Stuart Lindqvist"],["Logan Wallace","Reuben Wallace"],["Baxter Stead","Stuart Lindqvist"],["Arlen Davis","Connor Napier"],["Keaton Napier","Jerry Whitehead"],["Logan Wallace","Laurence"],["Gavan Lindqvist","Reuben Wallace"],["Baxter Stead","Logan Wallace"],["Arlen Davis","Reuben Wallace"],["Keaton Napier","Stuart Lindqvist"],["Jerry Whitehead","Connor Napier"],["Gavan Lindqvist","Laurence"],["Keaton Napier","Logan Wallace"],["Jerry Whitehead","Reuben Wallace"],["Connor Napier","Stuart Lindqvist"],["Baxter Stead","Laurence"],["Arlen Davis","Gavan Lindqvist"],["Keaton Napier","Baxter Stead"],["Jerry Whitehead","Gavan Lindqvist"],["Connor Napier","Logan Wallace"],["Stuart Lindqvist","Reuben Wallace"],["Arlen Davis","Laurence"],["Connor Napier","Baxter Stead"],["Stuart Lindqvist","Gavan Lindqvist"],["Reuben Wallace","Logan Wallace"],["Keaton Napier","Laurence"],["Jerry Whitehead","Arlen Davis"],["Connor Napier","Keaton Napier"],["Stuart Lindqvist","Arlen Davis"],["Reuben Wallace","Baxter Stead"],["Logan Wallace","Gavan Lindqvist"],["Jerry Whitehead","Laurence"],["Reuben Wallace","Keaton Napier"],["Logan Wallace","Arlen Davis"],["Gavan Lindqvist","Baxter Stead"],["Connor Napier","Laurence"],["Stuart Lindqvist","Jerry Whitehead"],["Reuben Wallace","Connor Napier"],["Logan Wallace","Jerry Whitehead"],["Gavan Lindqvist","Keaton Napier"],["Baxter Stead","Arlen Davis"],["Stuart Lindqvist","Laurence"],["Gavan Lindqvist","Connor Napier"],["Baxter Stead","Jerry Whitehead"],["Arlen Davis","Keaton Napier"],["Reuben Wallace","Laurence"],["Logan Wallace","Stuart Lindqvist"]],"players":["Arlen Davis","Baxter Stead","Connor Napier","Gavan Lindqvist","Jerry Whitehead","Keaton Napier","Laurence","Logan Wallace","Reuben Wallace","Stuart Lindqvist"]};
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const int=v=>{const n=Math.floor(Number(v));return Number.isFinite(n)&&n>=0?Math.min(n,999):0};
+const TARGETS=[3,5,11];
+const SCORING=[['side','Server scoring'],['rally','Rally scoring']];
+let FX={};            // fixtures by id
+let ROSTER=null;
+let db=null,dbDone=false,canWrite=false,cur=null,uid=null;
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+cur=LS('pb2-cur')||null;
+let def={mode:'1v1',target:11,scoring:'side',by2:true};
+try{def={...def,...JSON.parse(LS('pb2-def')||'{}')}}catch(e){}
+
+/* ---------- model ---------- */
+function norm(d){
+  const o=d||{};const mode=o.mode==='2v2'?'2v2':'1v1';
+  const arr=x=>(Array.isArray(x)?x:x&&typeof x==='object'?Object.values(x):[]).map(String).slice(0,2);
+  return{no:Number(o.no)||0,label:String(o.label||''),k:o.k==='final'?'final':'game',mode,a:arr(o.a),b:arr(o.b),
+    target:TARGETS.includes(Number(o.target))?Number(o.target):11,scoring:o.scoring==='rally'?'rally':'side',by2:o.by2!==false,
+    st:['live','done'].includes(o.st)?o.st:'pend',s:o.s?[int(o.s[0]),int(o.s[1])]:[0,0],
+    sv:o.sv&&typeof o.sv==='object'?{t:o.sv.t===1?1:0,n:o.sv.n===1?1:2}:{t:0,n:2},
+    h:(Array.isArray(o.h)?o.h:o.h&&typeof o.h==='object'?Object.values(o.h):[]).filter(Boolean).slice(-60),at:Number(o.at)||0,end:Number(o.end)||0}
+}
+const all=()=>Object.entries(FX).map(([id,d])=>({id,...d}));
+const team=(d,t)=>(t?d.b:d.a);
+const tname=(d,t)=>team(d,t).join(' & ')||'TBD';
+const fmt=d=>`${d.mode} · First to ${d.target} · ${d.scoring==='side'?'Server scoring':'Rally scoring'}${d.by2?' · Win by 2':''}`;
+const won=d=>{const[x,y]=d.s,hi=Math.max(x,y);return hi>=d.target&&(!d.by2||Math.abs(x-y)>=2)};
+const winner=d=>d.st==='done'?(d.s[0]>d.s[1]?0:1):-1;
+const openList=()=>all().filter(d=>d.st!=='done').sort((p,q)=>(q.st==='live')-(p.st==='live')||p.no-q.no);
+const nextNo=()=>Math.max(0,...all().map(d=>d.no))+1;
+function players(){
+  if(ROSTER&&ROSTER.length)return ROSTER;
+  const s=new Set();all().forEach(d=>[...d.a,...d.b].forEach(p=>s.add(p)));return[...s].sort();
+}
+
+/* ---------- writes (one in flight per doc, latest wins) ---------- */
+const q={};
+function save(path,data){
+  if(!db||!canWrite)return;
+  const s=q[path]||(q[path]={busy:false,next:null});s.next=data;if(s.busy)return;
+  (async()=>{s.busy=true;while(s.next){const d=s.next;s.next=null;const r=ref(db,'data/'+path);
+    try{await (d.__del?remove(r):set(r,clean(d)))}catch(e){
+      if(String(e&&e.code||e).includes('PERMISSION')){setRO();s.next=null;break}
+      await new Promise(r=>setTimeout(r,500+Math.random()*700));
+      try{await (d.__del?remove(r):set(r,clean(d)))}catch(e2){syncState('err','Save failed, check connection')}
+    }}s.busy=false})();
+}
+const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>v===undefined?null:v));
+function put(id,d){FX[id]=d;const {h,...rest}=d;save('fixtures/'+id,{...rest,h:h.slice(-60)})}
+function del(id){delete FX[id];save('fixtures/'+id,{__del:true})}
+function setRO(){canWrite=false;$('pinBtn').hidden=false;$('pinMsg').textContent='Your scorer access was refused. Enter the PIN again.';renderAll()}
+const newId=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- scoring engine ---------- */
+function rally(d,t){ // t = team that won the rally
+  const snap={s:d.s.slice(),sv:{...d.sv},st:d.st};
+  const n={...d,s:d.s.slice(),sv:{...d.sv},h:[...d.h,snap],st:'live',at:Date.now()};
+  if(n.scoring==='rally'){n.s[t]++;n.sv={t,n:1}}
+  else if(n.sv.t===t){n.s[t]++}
+  else if(n.mode==='2v2'&&n.sv.n===1){n.sv.n=2}
+  else{n.sv={t,n:1}}
+  if(won(n)){n.st='done';n.end=Date.now()}
+  return n;
+}
+function undo(d){if(!d.h.length)return d;const p=d.h[d.h.length-1];p.s=[int(p.s&&p.s[0]),int(p.s&&p.s[1])];p.sv=p.sv||{t:0,n:1};
+  return{...d,s:p.s.slice(),sv:{...p.sv},st:d.h.length===1?'pend':(p.st==='done'?'live':p.st),h:d.h.slice(0,-1),end:0,at:Date.now()}}
+
+/* ---------- segmented controls ---------- */
+function seg(el,opts,val,on){
+  el.innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${String(v)===String(val)}">${esc(l)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)on(b.dataset.v)};
+}
+const tOpts=TARGETS.map(t=>[t,String(t)]);
+const bOpts=[['1','Win by 2'],['0','First to target wins']];
+
+/* ---------- PLAY ---------- */
+function openGame(id){cur=id;LS('pb2-cur',id||'');if(location.hash!=='#play')location.hash='play';else renderPlay()}
+document.querySelectorAll('.hit').forEach(b=>b.onclick=()=>{const d=FX[cur];if(!d||d.st==='done'||!canWrite)return;put(cur,rally(d,Number(b.dataset.t)));renderAll()});
+$('undoBtn').onclick=()=>{const d=FX[cur];if(d&&d.h.length){put(cur,undo(d));renderAll()}};
+$('swapBtn').onclick=()=>{const d=FX[cur];if(!d||d.h.length)return;put(cur,{...d,sv:{t:1-d.sv.t,n:d.mode==='2v2'?2:1}});renderAll()};
+$('backBtn').onclick=()=>{cur=null;LS('pb2-cur','');location.hash='fixtures'};
+$('nextBtn').onclick=()=>{const n=openList().find(d=>d.id!==cur);if(n)openGame(n.id);else{cur=null;renderPlay()}};
+$('rematchBtn').onclick=()=>{const d=FX[cur];if(!d)return;const id=newId();
+  put(id,norm({no:nextNo(),mode:d.mode,a:d.a,b:d.b,target:d.target,scoring:d.scoring,by2:d.by2,sv:{t:winner(d)===0?1:0,n:d.mode==='2v2'?2:1}}));openGame(id);renderAll()};
+function presetSet(patch){const d=FX[cur];if(!d||d.h.length)return;put(cur,{...d,...patch});renderAll()}
+
+function renderPlay(){
+  const d=cur&&FX[cur];
+  $('noGame').hidden=!!d;$('gameWrap').hidden=!d;
+  if(!d){
+    const l=openList().slice(0,8);
+    $('quickList').innerHTML=l.length?l.map(rowHtml).join(''):'<li class="muted">No fixtures waiting. Start a new game or generate fixtures.</li>';return;
+  }
+  const ro=!canWrite||!db,side=d.scoring==='side';
+  $('gLabel').textContent=d.label||(d.no?`Fixture ${d.no}`:'');
+  $('fmtTxt').textContent=fmt(d);
+  $('stChip').innerHTML=d.st==='done'?'<span class="chip done">Final</span>':d.st==='live'?'<span class="chip live">Live</span>':'<span class="chip pend">Not started</span>';
+  [0,1].forEach(t=>{
+    $('n'+t).innerHTML=team(d,t).map(esc).join('<br>')||'TBD';
+    $('s'+t).textContent=d.s[t];
+    $('h'+t).classList.toggle('lead',d.s[t]>d.s[1-t]);
+    const serving=d.sv.t===t&&d.st!=='done';
+    let sv='';if(serving){sv='<i></i>Serving';if(side&&d.mode==='2v2')sv+=` · server ${d.sv.n}`;
+      if(d.mode==='1v1')sv+=` · ${d.s[t]%2?'left':'right'} side`}
+    $('sv'+t).innerHTML=sv;
+    const b=document.querySelector(`.hit[data-t="${t}"]`);b.textContent=side?'Won rally':'+1';b.hidden=ro||d.st==='done';
+  });
+  const st=d.sv.t,os=1-st;
+  $('call').innerHTML=d.st==='done'?`${esc(tname(d,winner(d)))} win${team(d,winner(d)).length>1?'':'s'}<small>${Math.max(...d.s)}–${Math.min(...d.s)}</small>`:
+    `${d.s[st]} – ${d.s[os]}${side&&d.mode==='2v2'?' – '+d.sv.n:''}<small>Score call (serving side first)</small>`;
+  let h='';const[x,y]=d.s;
+  if(d.st!=='done'){const pts=t=>d.s[t]+1>=d.target&&(!d.by2||d.s[t]+1-d.s[1-t]>=2);
+    if(pts(st)&&pts(os))h='Game point both sides';else if(pts(st))h=`Game point ${tname(d,st)}`;else if(pts(os))h=side?`${tname(d,os)} on game point once they win the serve`:`Game point ${tname(d,os)}`;}
+  $('hint').textContent=h;
+  const fresh=!d.h.length;
+  $('preset').hidden=ro||!fresh;
+  if(fresh&&!ro){seg($('pTarget'),tOpts.map(([v,l])=>[v,'To '+l]),d.target,v=>presetSet({target:Number(v)}));
+    seg($('pScoring'),SCORING,d.scoring,v=>presetSet({scoring:v}));seg($('pBy2'),bOpts,d.by2?'1':'0',v=>presetSet({by2:v==='1'}))}
+  $('undoBtn').hidden=ro;$('undoBtn').disabled=!d.h.length;
+  $('swapBtn').hidden=ro||!fresh;
+  $('rematchBtn').hidden=ro||d.st!=='done';
+  $('nextBtn').hidden=!openList().some(o=>o.id!==cur);
+}
+
+/* ---------- fixtures list ---------- */
+function rowHtml(d){
+  const w=winner(d);
+  const nm=t=>`<span class="${w===t?'w':''}">${esc(tname(d,t))}</span>`;
+  const sc=d.st==='pend'?'':`<span class="sc">${d.s[0]}–${d.s[1]}</span>`;
+  const chip=d.st==='done'?'<span class="chip done">Final</span>':d.st==='live'?'<span class="chip live">Live</span>':'';
+  const ro=!canWrite||!db;
+  const btn=d.st==='done'?`<button type="button" data-open="${esc(d.id)}">View</button>`:`<button type="button" class="${d.st==='live'?'yel':'pri'}" data-open="${esc(d.id)}">${ro?'Watch':d.st==='live'?'Resume':'Play'}</button>`;
+  const delb=ro?'':`<button type="button" data-del="${esc(d.id)}" aria-label="Delete fixture">✕</button><span class="confirm" data-c="${esc(d.id)}"><button type="button" data-delyes="${esc(d.id)}">Delete</button></span>`;
+  return`<li class="fx"><div class="who">${d.label?`<span class="small muted">${esc(d.label)} · </span>`:''}${nm(0)} <span class="muted">v</span> ${nm(1)}</div>
+    <div class="meta">${chip}<span class="chip fmt">${esc(d.mode)}</span><span class="muted">To ${d.target} · ${d.scoring==='side'?'server':'rally'}${d.by2?' · win by 2':''}</span></div>
+    <div class="act">${sc}${btn}${delb}</div></li>`;
+}
+function listClick(e){const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.open)openGame(b.dataset.open);
+  else if(b.dataset.del){const c=b.parentElement.querySelector(`[data-c="${CSS.escape(b.dataset.del)}"]`);c.classList.add('on');b.hidden=true}
+  else if(b.dataset.delyes){if(cur===b.dataset.delyes)cur=null;del(b.dataset.delyes);renderAll()}}
+$('fxList').onclick=listClick;$('quickList').onclick=listClick;
+function renderFixtures(){
+  const m=$('fMode').value,p=$('fPl').value,s=$('fSt').value;
+  let l=all().filter(d=>(!m||d.mode===m)&&(!p||d.a.includes(p)||d.b.includes(p))&&(s===''||(s==='done'?d.st==='done':d.st!=='done')));
+  l.sort(s==='done'?(x,y)=>y.end-x.end||y.at-x.at:(x,y)=>(y.st==='live')-(x.st==='live')||(x.st==='done')-(y.st==='done')||x.no-y.no);
+  const open=all().filter(d=>d.st!=='done').length,done=all().length-open;
+  $('fxTitle').textContent=s==='done'?`Completed (${l.length})`:s==='open'?`To play (${l.length})`:`All fixtures (${l.length})`;
+  $('sub').textContent=`Lunchtime and after-work games · ${open} to play · ${done} played`;
+  $('fxList').innerHTML=l.length?l.map(rowHtml).join(''):(all().length===0&&canWrite?'<li style="padding:12px 0"><p class="muted" style="margin-top:0">No fixtures yet.</p><button class="pri" type="button" id="seedBtn">Load the championship: 10 players, 90 1v1 fixtures</button></li>':'<li class="muted" style="padding:12px 0">Nothing here yet.</li>');
+  const sb=$('seedBtn');if(sb)sb.onclick=()=>{SEED.fx.forEach((r,i)=>put('L'+String(i+1).padStart(2,'0'),norm({no:i+1,mode:'1v1',a:[r[0]],b:[r[1]],target:11,scoring:'side',by2:true,sv:{t:0,n:1}})));if(!ROSTER||!ROSTER.length)saveRoster(SEED.players.slice());renderAll()};
+  const pv=$('fPl').value;$('fPl').innerHTML='<option value="">All players</option>'+players().map(n=>`<option>${esc(n)}</option>`).join('');$('fPl').value=pv;
+}
+['fMode','fPl','fSt'].forEach(id=>$(id).onchange=renderFixtures);
+
+/* ---------- new game ---------- */
+let ng={...def,a:['',''],b:['','']};
+function teamSel(t,i){const v=(t?ng.b:ng.a)[i]||'';
+  return`<select data-t="${t}" data-i="${i}" aria-label="Team ${t?'B':'A'} player ${i+1}"><option value="">Choose player…</option>${players().map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`}
+function renderNew(){
+  seg($('nMode'),[['1v1','1v1 singles'],['2v2','2v2 doubles']],ng.mode,v=>{ng.mode=v;renderNew()});
+  const k=ng.mode==='2v2'?2:1;
+  $('tA').innerHTML='<span class="small muted">Team A</span>'+[...Array(k)].map((_,i)=>teamSel(0,i)).join('');
+  $('tB').innerHTML='<span class="small muted">Team B</span>'+[...Array(k)].map((_,i)=>teamSel(1,i)).join('');
+  seg($('nTarget'),tOpts,ng.target,v=>{ng.target=Number(v);renderNew()});
+  seg($('nScoring'),SCORING,ng.scoring,v=>{ng.scoring=v;renderNew()});
+  seg($('nBy2'),[['1','On'],['0','Off']],ng.by2?'1':'0',v=>{ng.by2=v==='1';renderNew()});
+  $('nScoreHelp').textContent=ng.scoring==='side'?'Only the serving side can score. Losing the rally passes the serve.':'A point goes to whoever wins each rally, whoever served.';
+}
+$('v-new').addEventListener('change',e=>{const s=e.target.closest('select[data-t]');if(!s)return;(s.dataset.t==='1'?ng.b:ng.a)[Number(s.dataset.i)]=s.value});
+$('shuffleBtn').onclick=()=>{const k=ng.mode==='2v2'?2:1;const p=players().slice().sort(()=>Math.random()-.5);if(p.length<2*k){$('nErr').textContent=`Add at least ${2*k} players first.`;return}
+  ng.a=p.slice(0,k);ng.b=p.slice(k,2*k);renderNew()};
+function makeFromForm(){
+  const k=ng.mode==='2v2'?2:1,a=ng.a.slice(0,k),b=ng.b.slice(0,k),ps=[...a,...b];
+  if(ps.some(x=>!x)){$('nErr').textContent='Choose a player for every spot.';return null}
+  if(new Set(ps).size!==ps.length){$('nErr').textContent='Each player can only be in one spot.';return null}
+  $('nErr').textContent='';def={mode:ng.mode,target:ng.target,scoring:ng.scoring,by2:ng.by2};LS('pb2-def',JSON.stringify(def));
+  const id=newId();put(id,norm({no:nextNo(),mode:ng.mode,a,b,target:ng.target,scoring:ng.scoring,by2:ng.by2,sv:{t:0,n:k===2?2:1}}));return id;
+}
+$('playNow').onclick=()=>{const id=makeFromForm();if(id){openGame(id);renderAll()}};
+$('addLater').onclick=()=>{const id=makeFromForm();if(id){ng.a=['',''];ng.b=['',''];location.hash='fixtures';renderAll()}};
+
+/* ---------- generate ---------- */
+let gen={...def,sel:null};
+function renderGen(){
+  if(!gen.sel)gen.sel=new Set(players());
+  seg($('gMode'),[['1v1','1v1 round robin'],['2v2','2v2 random teams']],gen.mode,v=>{gen.mode=v;renderGen()});
+  seg($('gTarget'),tOpts.map(([v,l])=>[v,'To '+l]),gen.target,v=>{gen.target=Number(v);renderGen()});
+  seg($('gScoring'),SCORING,gen.scoring,v=>{gen.scoring=v;renderGen()});
+  seg($('gBy2'),bOpts,gen.by2?'1':'0',v=>{gen.by2=v==='1';renderGen()});
+  $('gPlayers').innerHTML=players().map(n=>`<label class="chk"><input type="checkbox" value="${esc(n)}" ${gen.sel.has(n)?'checked':''}>${esc(n)}</label>`).join('');
+  const k=gen.sel.size;
+  $('gHelp').textContent=gen.mode==='1v1'?`Everyone plays everyone once: ${k*(k-1)/2} games.`:`Shuffles into random pairs: ${Math.floor(k/4)} game${Math.floor(k/4)===1?'':'s'} per press${k%4?`, ${k%4} sit out`:''}. Press again for another round.`;
+}
+$('gPlayers').onchange=e=>{const c=e.target;if(c.checked)gen.sel.add(c.value);else gen.sel.delete(c.value);renderGen()};
+$('genOpen').onclick=()=>{$('genCard').hidden=false;$('gMsg').textContent='';renderGen();$('genCard').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('genClose').onclick=()=>$('genCard').hidden=true;
+$('genGo').onclick=()=>{
+  const ps=players().filter(p=>gen.sel.has(p)).sort(()=>Math.random()-.5);const games=[];
+  if(gen.mode==='1v1'){for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++)games.push([[ps[i]],[ps[j]]]);
+    // spread them so nobody plays back to back where possible
+    const out=[];while(games.length){let i=games.findIndex(g=>!out.length||!out[out.length-1].flat().some(p=>g.flat().includes(p)));if(i<0)i=0;out.push(games.splice(i,1)[0])}games.push(...out)}
+  else for(let i=0;i+3<ps.length;i+=4)games.push([[ps[i],ps[i+1]],[ps[i+2],ps[i+3]]]);
+  if(!games.length){$('gMsg').textContent=`Tick at least ${gen.mode==='1v1'?2:4} players.`;return}
+  let no=nextNo();games.forEach(([a,b],i)=>{const id=newId()+i;put(id,norm({no:no++,mode:gen.mode,a,b,target:gen.target,scoring:gen.scoring,by2:gen.by2,sv:{t:0,n:gen.mode==='2v2'?2:1}}))});
+  $('gMsg').textContent=`Added ${games.length} fixture${games.length===1?'':'s'}.`;renderAll();
+};
+
+/* ---------- ladder & finals ---------- */
+let lMode='';
+function standings(mode){
+  const t={};const get=p=>t[p]||(t[p]={p,pl:0,w:0,l:0,f:0,a:0});players().forEach(get);
+  all().forEach(d=>{if(d.st!=='done'||d.k==='final'||(mode&&d.mode!==mode))return;const w=winner(d);
+    [0,1].forEach(s=>team(d,s).forEach(p=>{const r=get(p);r.pl++;r.f+=d.s[s];r.a+=d.s[1-s];if(w===s)r.w++;else r.l++}))});
+  return Object.values(t).sort((p,q)=>q.w-p.w||(q.f-q.a)-(p.f-p.a)||q.f-p.f||p.p.localeCompare(q.p));
+}
+function renderLadder(){
+  seg($('lMode'),[['','All'],['1v1','1v1'],['2v2','2v2']],lMode,v=>{lMode=v;renderLadder()});
+  const s=standings(lMode),any=s.some(r=>r.pl);
+  $('ladder').innerHTML=s.map((r,i)=>{const df=r.f-r.a;return`<tr class="${i<4&&any?'q':''}"><td class="rk">${i+1}</td><td>${esc(r.p)}</td><td class="n">${r.pl}</td><td class="n" style="font-weight:700">${r.w}</td><td class="n">${r.l}</td><td class="n hide-s">${r.pl?Math.round(r.w/r.pl*100)+'%':'–'}</td><td class="n hide-s">${r.f}</td><td class="n hide-s">${r.a}</td><td class="n">${df>0?'+':''}${df}</td></tr>`}).join('')||'<tr><td colspan="9" class="muted">Add players to start the ladder.</td></tr>';
+  const fin=all().filter(d=>d.k==='final'),sf=fin.filter(d=>/^Semi/.test(d.label)),gf=fin.find(d=>d.label==='Grand final');
+  const ro=!canWrite||!db,b=$('finBtn');b.hidden=ro;
+  if(gf){$('finTxt').textContent=gf.st==='done'?`Champion: ${tname(gf,winner(gf))}.`:'The grand final is in the fixture list.';b.hidden=true}
+  else if(sf.length===2&&sf.every(d=>d.st==='done')){$('finTxt').textContent='Both semi-finals are done.';b.textContent='Create grand final';b.onclick=()=>{const w=sf.sort((x,y)=>x.label.localeCompare(y.label)).map(d=>team(d,winner(d)));
+    const id=newId();put(id,norm({no:0,k:'final',label:'Grand final',mode:sf[0].mode,a:w[0],b:w[1],target:def.target,scoring:def.scoring,by2:def.by2,sv:{t:0,n:sf[0].mode==='2v2'?2:1}}));renderAll()}}
+  else if(sf.length){$('finTxt').textContent='Semi-finals are in the fixture list. When both are done you can create the grand final here.';b.hidden=true}
+  else{const top=standings('1v1').slice(0,4);$('finTxt').textContent=`When you're ready, create 1v1 semi-finals from the current 1v1 ladder: 1st v 4th and 2nd v 3rd (${top.map(r=>r.p).join(', ')||'no players yet'}). They use your last-used format.`;
+    b.textContent='Create semi-finals';b.disabled=top.filter(r=>r.pl).length<4;b.onclick=()=>{const p=standings('1v1').slice(0,4).map(r=>r.p);
+    [['Semi-final 1',p[0],p[3]],['Semi-final 2',p[1],p[2]]].forEach(([label,x,y],i)=>put(newId()+i,norm({no:0,k:'final',label,mode:'1v1',a:[x],b:[y],target:def.target,scoring:def.scoring,by2:def.by2,sv:{t:0,n:1}})));renderAll()}}
+}
+
+/* ---------- players ---------- */
+function saveRoster(list){ROSTER=list;save('players/roster',{names:list,at:Date.now()});renderAll()}
+$('addPl').onsubmit=e=>{e.preventDefault();const n=$('plName').value.trim().replace(/\s+/g,' ');if(!n)return;const l=players().slice();if(!l.includes(n)){l.push(n);l.sort((a,b)=>a.localeCompare(b));saveRoster(l)}$('plName').value=''};
+$('plList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rm){b.hidden=true;b.nextElementSibling.classList.add('on')}
+  else if(b.dataset.rmyes)saveRoster(players().filter(p=>p!==b.dataset.rmyes))};
+function renderPlayers(){const ro=!canWrite||!db;$('addPl').hidden=ro;
+  $('plList').innerHTML=players().map(n=>{const g=all().filter(d=>d.a.includes(n)||d.b.includes(n)).length;
+    return`<div class="pl"><span>${esc(n)} <span class="small muted">· ${g} fixture${g===1?'':'s'}</span></span>${ro?'':`<span><button type="button" data-rm="${esc(n)}">Remove</button><span class="confirm"><button type="button" data-rmyes="${esc(n)}">Remove from list</button></span></span>`}</div>`}).join('')||'<p class="muted">No players yet.</p>';
+}
+
+function renderAll(){if($('v-new').classList.contains('on'))renderNew();renderPlay();renderFixtures();renderLadder();renderPlayers();if(!$('genCard').hidden)renderGen()}
+
+/* ---------- routing ---------- */
+const VIEWS=['play','fixtures','new','ladder','players','rules'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'play';
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+  if(v==='new'){if(dbDone&&!canWrite){$('pinCard').hidden=!db;location.hash='fixtures';return}ng={...def,a:['',''],b:['','']};renderNew()}
+  if(v==='play')renderPlay();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- sync (Firebase) ---------- */
+function syncState(k,t){$('dot').className='dot '+(k||'');$('syncTxt').textContent=t}
+$('pinBtn').onclick=()=>{$('pinCard').hidden=false;$('pinIn').focus()};
+$('pinClose').onclick=()=>{$('pinCard').hidden=true};
+$('pinForm').onsubmit=async e=>{e.preventDefault();const pin=$('pinIn').value.trim();const m=$('pinMsg');
+  if(!db||!uid){m.textContent='Still connecting, try again in a moment.';return}
+  if(pin.length<4){m.textContent='The PIN is at least 4 characters.';return}
+  m.textContent='Checking…';
+  try{await set(ref(db,'scorers/'+uid),pin);unlock();return}catch(err){}
+  // first-time setup: the very first PIN entered becomes the scorer PIN
+  try{await set(ref(db,'code'),pin);await set(ref(db,'scorers/'+uid),pin);unlock();m.textContent='';$('pinHelp').textContent='';alertSet(pin);return}catch(err){}
+  m.textContent='That PIN isn’t right.';};
+function alertSet(pin){$('pinCard').hidden=false;$('pinForm').hidden=true;$('pinMsg').textContent='';$('pinHelp').innerHTML='Scorer PIN set to <b>'+esc(pin)+'</b>. Share it with your scorers along with the link. It can only be changed in the Firebase console.';
+  setTimeout(()=>{$('pinCard').hidden=true;$('pinForm').hidden=false},15000)}
+function unlock(){canWrite=true;$('pinBtn').hidden=true;$('pinCard').hidden=true;$('pinMsg').textContent='';renderAll()}
+renderAll();route();
+(()=>{
+  if(!FIREBASE_CONFIG||!FIREBASE_CONFIG.databaseURL){dbDone=true;syncState('err','Not connected');$('cfgNote').hidden=false;renderAll();return}
+  let app;try{app=initializeApp(FIREBASE_CONFIG);db=getDatabase(app)}catch(e){dbDone=true;syncState('err','Setup error');$('cfgNote').hidden=false;return}
+  dbDone=true;
+  const auth=getAuth(app);
+  onAuthStateChanged(auth,async u=>{if(!u)return;uid=u.uid;
+    try{const s=await get(ref(db,'scorers/'+uid));if(s.exists()){unlock();return}}catch(e){}
+    $('pinBtn').hidden=false;renderAll()});
+  signInAnonymously(auth).catch(()=>{$('pinBtn').hidden=true;syncState('err','Sign-in blocked');});
+  onValue(ref(db,'.info/connected'),s=>{if(s.val()){syncState('ok','Live');$('offNote').hidden=true}else syncState('err','Reconnecting…')});
+  onValue(ref(db,'data'),snap=>{
+    const v=snap.val()||{};const n={};const fx=v.fixtures||{};
+    Object.keys(fx).forEach(id=>n[id]=norm(fx[id]));
+    Object.keys(q).forEach(p=>{if(p.startsWith('fixtures/')&&q[p].busy){const k=p.slice(9);if(FX[k])n[k]=FX[k]}});
+    FX=n;const r=v.roster&&v.roster.names;ROSTER=r?Object.values(r).map(String):null;
+    if(cur&&!FX[cur])cur=null;renderAll();
+  },()=>{$('offNote').hidden=false;syncState('err','Can’t read scores')});
+})();
+}
+</script>
+</body>
+</html>
