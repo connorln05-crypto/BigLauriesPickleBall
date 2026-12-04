@@ -109,6 +109,7 @@ button,a,select,input,label{touch-action:manipulation;-webkit-tap-highlight-colo
 .hit,.big,.call{-webkit-user-select:none;user-select:none}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:none}
 nav a{flex:none}
+nav .sm{display:none}
 h1 .short{display:none}
 .halves .half{justify-content:flex-start}
 .srv{min-height:24px}
@@ -124,12 +125,14 @@ h1 .short{display:none}
   #pinBtn{min-height:38px;padding:0 12px;font-size:14px}
   .sync{font-size:13px}
   nav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;background:var(--card);border-top:1px solid var(--line);
-      display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -12px rgba(0,0,0,.35);overflow:visible}
+      display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -12px rgba(0,0,0,.35);overflow:visible}
   nav a{color:var(--mute);opacity:1;border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-height:56px;justify-content:center}
   nav a svg{display:block}
   nav a[aria-current]{background:var(--soft);color:var(--court)}
   :root[data-theme=dark] nav a[aria-current],nav a[aria-current]{color:light-dark(var(--court),var(--ball))}
   nav a.navrules{display:none}
+  nav .lg{display:none}nav .sm{display:inline}
+  nav a{font-size:11px}
   main{padding:14px 12px 24px}
   .card{padding:16px;border-radius:14px}
   h2{font-size:24px}
@@ -191,6 +194,26 @@ main .board{color:#fff;background:rgba(14,44,84,.62)}
 main .card{background:color-mix(in srgb,var(--card) 92%,transparent)}
 #gLabel{color:rgba(255,255,255,.85)!important}
 main .card,.board{box-shadow:0 18px 40px -18px rgba(0,0,0,.65)}
+/* ---------- bracket ---------- */
+.bracket{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.round{display:flex;flex-direction:column;scroll-snap-align:start;min-width:0}
+.round h3{font-size:18px;margin:0 0 10px;color:var(--mute)}
+.round .ms{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:12px}
+.bm{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;text-align:left;padding:0;min-height:0;width:100%;display:block;color:var(--ink)}
+button.bm:hover{border-color:var(--court)}
+.bm .tm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:9px 12px;align-items:center}
+.bm .tm+.tm{border-top:1px solid var(--line)}
+.bm .tm .nm{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.bm .tm.w .nm{color:var(--win)}.bm .tm.w .sv{color:var(--win)}
+.bm .tm.l .nm{color:var(--mute);font-weight:500}
+.bm .tm .sv{font-family:"Barlow Condensed";font-weight:800;font-size:20px;white-space:nowrap}
+.bm .tm .sd{font-size:12px;color:var(--mute);font-family:Barlow;font-weight:500;margin-left:6px}
+.bm .ft{display:flex;justify-content:space-between;gap:8px;padding:5px 12px;background:var(--soft);font-size:12px;color:var(--mute)}
+.bm.live{border-color:var(--ball);box-shadow:0 0 0 2px var(--ball)}
+.tbd{color:var(--mute);font-style:italic;font-weight:500}
+.champ{margin-bottom:20px;text-align:center;background:var(--court);color:#fff;border-radius:16px;padding:22px;box-shadow:0 18px 40px -18px rgba(0,0,0,.65)}
+.champ .cn{font-family:"Barlow Condensed";font-size:clamp(34px,7vw,56px);font-weight:800;color:var(--ball);line-height:1.05}
+@media(max-width:700px){.bracket{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none;gap:22px}.round h3{color:var(--ink);border-bottom:2px solid var(--ball);padding-bottom:4px;display:inline-block}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -204,7 +227,7 @@ main .card,.board{box-shadow:0 18px 40px -18px rgba(0,0,0,.65)}
     <span class="row" style="gap:12px"><button type="button" id="pinBtn" class="yel" hidden>Score games</button><span class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Connecting…</span></span></span>
   </div>
   <nav aria-label="Sections">
-    <a href="#play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1 5l5 4-5 4z"/></svg><span>Play</span></a><a href="#fixtures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span>Fixtures</span></a><a href="#new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New game</span></a><a href="#ladder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg><span>Ladder</span></a><a href="#players"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg><span>Players</span></a><a href="#rules" class="navrules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v-6M12 7.5v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg><span>How it works</span></a>
+    <a href="#play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1 5l5 4-5 4z"/></svg><span>Play</span></a><a href="#fixtures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span>Fixtures</span></a><a href="#new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New game</span></a><a href="#ladder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg><span>Ladder</span></a><a href="#cup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg><span class="lg">Championship</span><span class="sm">Champs</span></a><a href="#players"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg><span>Players</span></a><a href="#rules" class="navrules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v-6M12 7.5v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg><span>How it works</span></a>
   </nav>
 </header>
 <main>
@@ -296,12 +319,12 @@ main .card,.board{box-shadow:0 18px 40px -18px rgba(0,0,0,.65)}
   <section class="view" id="v-new">
     <div class="card" style="max-width:760px">
       <h2>New game</h2>
+      <div class="field"><span class="lab">Presets</span><div class="seg" id="nPreset"></div></div>
       <div class="field"><span class="lab">Mode</span><div class="seg" id="nMode"></div></div>
       <div class="field"><span class="lab">Teams</span>
         <div class="teams"><div class="t" id="tA"></div><div class="vs">v</div><div class="t" id="tB"></div></div>
         <button id="shuffleBtn" type="button" style="margin-top:10px">Random teams</button>
       </div>
-      <div class="field"><span class="lab">Quick format</span><div class="seg" id="nPreset"></div></div>
       <div class="field"><span class="lab">Match</span><div class="seg" id="nBo"></div></div>
       <div class="field"><span class="lab" id="nTargetLab">First to</span><div class="seg" id="nTarget"></div></div>
       <div class="field"><span class="lab">Scoring</span><div class="seg" id="nScoring"></div><p class="small muted" style="margin:6px 0 0" id="nScoreHelp"></p></div>
@@ -315,13 +338,43 @@ main .card,.board{box-shadow:0 18px 40px -18px rgba(0,0,0,.65)}
   <section class="view" id="v-ladder">
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Ladder</h2><div class="seg" id="lMode"></div></div>
-      <p class="muted small" style="margin-top:0">Every finished game counts, whatever its format. Ranked by wins, then points difference, then points scored. Doubles results count for both partners. Finals games aren't counted.</p>
+      <p class="muted small" style="margin-top:0">Every finished game counts, whatever its format. Ranked by wins, then points difference, then points scored. Doubles results count for both partners. Championship knockout matches aren't counted.</p>
       <div class="scroll"><table><thead><tr><th>#</th><th>Player</th><th class="n">P</th><th class="n">W</th><th class="n">L</th><th class="n hide-s">Win %</th><th class="n hide-s">For</th><th class="n hide-s">Ag.</th><th class="n">Diff</th></tr></thead><tbody id="ladder"></tbody></table></div>
     </div>
     <div class="card" style="margin-top:20px" id="finCard">
-      <h3>Finals</h3>
-      <p class="small muted" id="finTxt"></p>
-      <div class="row"><button class="pri" id="finBtn" type="button"></button></div>
+      <h3>Championship</h3>
+      <p class="small muted" id="finTxt">Knockouts run from the Championship tab, where you can seed the bracket from this ladder.</p>
+      <div class="row"><a href="#cup"><button class="pri" type="button" tabindex="-1">Go to Championship</button></a></div>
+    </div>
+  </section>
+
+  <!-- CHAMPIONSHIP -->
+  <section class="view" id="v-cup">
+    <div id="cupEmpty" class="card" hidden><h2>Championship</h2><p class="muted" style="margin:0">No championship is running yet. A scorer can set one up here.</p></div>
+    <div id="cupSetup" class="card" hidden style="max-width:820px">
+      <h2>Set up a championship</h2>
+      <p class="small muted" style="margin-top:-4px">A knockout: winners go through each round until one is left. Matches appear in Fixtures as soon as both sides are known.</p>
+      <div class="field"><span class="lab">Name</span><input type="text" id="cName" maxlength="40" placeholder="Championship"></div>
+      <div class="field"><span class="lab">Mode</span><div class="seg" id="cMode"></div></div>
+      <div class="field"><span class="lab" id="cWhoLab">Who's in</span><div class="row" style="margin-bottom:8px"><button type="button" id="cAll">Everyone</button><button type="button" id="cNone">Nobody</button></div><div class="checks" id="cPlayers"></div></div>
+      <div class="field"><span class="lab">Seeding</span><div class="seg" id="cSeed"></div><p class="small muted" style="margin:6px 0 0" id="cSeedHelp"></p></div>
+      <div class="field"><span class="lab">Match format</span><div class="seg" id="cPreset" style="margin-bottom:6px"></div><div class="seg" id="cBo" style="margin-bottom:6px"></div><div class="seg" id="cTarget" style="margin-bottom:6px"></div><div class="seg" id="cScoring" style="margin-bottom:6px"></div><div class="seg" id="cBy2"></div></div>
+      <div class="field"><span class="lab" id="cPrevLab">First round</span><ul class="list" id="cPreview"></ul><button type="button" id="cShuffle" style="margin-top:8px">Shuffle</button></div>
+      <p class="small" id="cErr" role="alert" style="color:#dc2626"></p>
+      <button class="yel" type="button" id="cStart">Start championship</button>
+    </div>
+    <div id="cupLive" hidden>
+      <div class="champ" id="cupChamp" hidden><div class="small">Champion</div><div class="cn" id="cupChampName"></div></div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0" id="cupTitle">Championship</h2><span class="small muted" id="cupMeta"></span></div>
+        <p class="small muted" style="margin-top:0">Tap a match to score it. Winners move to the next round automatically.</p>
+        <div class="bracket" id="bracket"></div>
+      </div>
+      <div class="card" style="margin-top:20px" id="cupAdmin">
+        <h3>Finished or starting again?</h3>
+        <p class="small muted" style="margin-top:0">Ending the championship removes the bracket and its matches, including their scores. League and casual games aren't affected.</p>
+        <button type="button" id="cEnd">End championship</button><span class="confirm" id="cEndC"><button type="button" class="yel" id="cEndYes">Yes, remove it</button><button type="button" id="cEndNo">Cancel</button></span>
+      </div>
     </div>
   </section>
 
@@ -342,11 +395,13 @@ main .card,.board{box-shadow:0 18px 40px -18px rgba(0,0,0,.65)}
       <dl class="rules">
         <dt>Modes</dt><dd>1v1 singles or 2v2 doubles. Doubles results count towards both partners on the ladder.</dd>
         <dt>Championship</dt><dd>The standard match: best of 3 sets, each set first to 5. The first side to win 2 sets wins the match. Tap "Championship" when setting up a game to use it.</dd>
+        <dt>Lunchtime</dt><dd>The quick game: 2v2, first to 3, rally scoring, no win by 2, so the first team to 3 wins. Tap "Lunchtime" when setting up a game.</dd>
         <dt>First to</dt><dd>3, 5 or 11 points per set (or per game for a single game). With "win by 2" on, play continues until someone leads by two.</dd>
         <dt>Best of 3 sets</dt><dd>The board keeps track of sets automatically. When a set ends, the score resets and the side that lost the set serves first in the next one. Undo works across sets.</dd>
         <dt>Server scoring</dt><dd>Traditional side-out scoring: only the serving side can win a point. Tap "Won rally" for whoever won the rally and the app works out whether it's a point or a side-out. In doubles it tracks server 1 and 2 (the first serve of the game starts at server 2) and shows the score call, e.g. 4–2–1.</dd>
         <dt>Rally scoring</dt><dd>Every rally wins a point, whoever served. Tap +1 for whoever won it; the serve passes to the rally winner.</dd>
         <dt>Scoring a game</dt><dd>Open a fixture, tap for each rally, and the game finishes by itself when someone reaches the target. Undo steps back one rally, even after the game has finished.</dd>
+        <dt>Championship tab</dt><dd>Runs a knockout bracket. Pick who's in, 1v1 or 2v2, seeding by ladder or random draw, and the match format. With 8 entrants that's four quarter-finals, two semi-finals, then the final. Odd numbers get byes. Matches appear in Fixtures as soon as both sides are known, and winners move through automatically.</dd>
         <dt>Fixtures</dt><dd>No times. Play any fixture whenever people are free at lunch or after work. The list keeps them in order so the next game is always obvious.</dd>
         <dt>Sharing</dt><dd>Everyone with the link sees scores live, no sign-in needed. Scoring needs the scorer PIN, entered once per phone. One scorer per game avoids clashing taps.</dd>
       </dl>
@@ -392,7 +447,7 @@ const pairs=x=>(Array.isArray(x)?x:x&&typeof x==='object'?Object.values(x):[]).f
 function norm(d){
   const o=d||{};const mode=o.mode==='2v2'?'2v2':'1v1';
   const arr=x=>(Array.isArray(x)?x:x&&typeof x==='object'?Object.values(x):[]).map(String).slice(0,2);
-  return{no:Number(o.no)||0,label:String(o.label||''),k:o.k==='final'?'final':'game',mode,a:arr(o.a),b:arr(o.b),
+  return{no:Number(o.no)||0,label:String(o.label||''),k:['final','cup'].includes(o.k)?o.k:'game',br:o.br&&typeof o.br==='object'?{r:int(o.br.r),m:int(o.br.m)}:null,mode,a:arr(o.a),b:arr(o.b),
     target:TARGETS.includes(Number(o.target))?Number(o.target):11,bo:Number(o.bo)===3?3:1,gs:pairs(o.gs),scoring:o.scoring==='rally'?'rally':'side',by2:o.by2!==false,
     st:['live','done'].includes(o.st)?o.st:'pend',s:o.s?[int(o.s[0]),int(o.s[1])]:[0,0],
     sv:o.sv&&typeof o.sv==='object'?{t:o.sv.t===1?1:0,n:o.sv.n===1?1:2}:{t:0,n:2},
@@ -459,7 +514,12 @@ function seg(el,opts,val,on){
 const tOpts=TARGETS.map(t=>[t,String(t)]);
 const bOpts=[['1','Win by 2'],['0','First to target wins']];
 const boOpts=[['1','Single game'],['3','Best of 3 sets']];
-const champSeg=(el,o,on)=>seg(el,[['c','Championship: best of 3 sets, first to 5']],isChamp(o)?'c':'',on);
+const PRESETS={c:{label:'Championship: best of 3 sets to 5',f:{bo:3,target:5}},
+  l:{label:'Lunchtime: 2v2, first to 3, rally, no win by 2',f:{bo:1,target:3,scoring:'rally',by2:false},mode:'2v2'}};
+const presetOf=o=>(o.bo===1&&o.target===3&&o.scoring==='rally'&&!o.by2&&(!o.mode||o.mode==='2v2'))?'l':isChamp(o)?'c':'';
+// withMode: the preset may also switch 1v1/2v2 (only where teams aren't picked yet)
+const presetSeg=(el,o,on,withMode)=>seg(el,Object.entries(PRESETS).map(([k,v])=>[k,withMode||!v.mode?v.label:v.label.replace('2v2, ','')]),presetOf(withMode?o:{...o,mode:undefined}),k=>on(PRESETS[k]));
+const champSeg=(el,o,on)=>presetSeg(el,o,p=>{Object.assign(o,p.f);if(p.mode)o.mode=p.mode;on()},true);
 
 /* ---------- PLAY ---------- */
 function openGame(id){cur=id;LS('pb2-cur',id||'');if(location.hash!=='#play')location.hash='play';else renderPlay()}
@@ -506,7 +566,7 @@ function renderPlay(){
   $('hint').textContent=h;
   const fresh=!d.h.length;
   $('preset').hidden=ro||!fresh;
-  if(fresh&&!ro){seg($('pPreset'),[['c','Championship: best of 3 sets to 5']],isChamp(d)?'c':'',()=>presetSet({...CHAMP}));
+  if(fresh&&!ro){presetSeg($('pPreset'),d,p=>presetSet({...p.f}),false);
     seg($('pBo'),boOpts,d.bo,v=>presetSet({bo:Number(v)}));
     seg($('pTarget'),tOpts.map(([v,l])=>[v,'To '+l]),d.target,v=>presetSet({target:Number(v)}));
     seg($('pScoring'),SCORING,d.scoring,v=>presetSet({scoring:v}));seg($('pBy2'),bOpts,d.by2?'1':'0',v=>presetSet({by2:v==='1'}))}
@@ -557,7 +617,7 @@ function renderNew(){
   const k=ng.mode==='2v2'?2:1;
   $('tA').innerHTML='<span class="small muted">Team A</span>'+[...Array(k)].map((_,i)=>teamSel(0,i)).join('');
   $('tB').innerHTML='<span class="small muted">Team B</span>'+[...Array(k)].map((_,i)=>teamSel(1,i)).join('');
-  champSeg($('nPreset'),ng,()=>{Object.assign(ng,CHAMP);renderNew()});
+  champSeg($('nPreset'),ng,()=>renderNew());
   seg($('nBo'),boOpts,ng.bo,v=>{ng.bo=Number(v);renderNew()});
   $('nTargetLab').textContent=ng.bo===3?'Each set first to':'First to';
   seg($('nTarget'),tOpts,ng.target,v=>{ng.target=Number(v);renderNew()});
@@ -583,7 +643,7 @@ let gen={...def,sel:null};
 function renderGen(){
   if(!gen.sel)gen.sel=new Set(players());
   seg($('gMode'),[['1v1','1v1 round robin'],['2v2','2v2 random teams']],gen.mode,v=>{gen.mode=v;renderGen()});
-  champSeg($('gPreset'),gen,()=>{Object.assign(gen,CHAMP);renderGen()});
+  champSeg($('gPreset'),gen,()=>renderGen());
   seg($('gBo'),boOpts,gen.bo,v=>{gen.bo=Number(v);renderGen()});
   seg($('gTarget'),tOpts.map(([v,l])=>[v,'To '+l]),gen.target,v=>{gen.target=Number(v);renderGen()});
   seg($('gScoring'),SCORING,gen.scoring,v=>{gen.scoring=v;renderGen()});
@@ -611,7 +671,7 @@ let af={...pick(def)};
 function renderApply(){const ro=!canWrite||!db;$('fmtCard').hidden=ro;if(ro)return;
   const n=all().filter(d=>d.st==='pend').length;
   $('aHelp').textContent=`Sets the format for all ${n} fixture${n===1?'':'s'} that haven't started. Games already in progress or finished aren't touched.`;
-  champSeg($('aPreset'),af,()=>{Object.assign(af,CHAMP);renderApply()});
+  presetSeg($('aPreset'),af,p=>{Object.assign(af,p.f);renderApply()},false);
   seg($('aBo'),boOpts,af.bo,v=>{af.bo=Number(v);renderApply()});
   seg($('aTarget'),tOpts.map(([v,l])=>[v,'To '+l]),af.target,v=>{af.target=Number(v);renderApply()});
   seg($('aScoring'),SCORING,af.scoring,v=>{af.scoring=v;renderApply()});
@@ -627,7 +687,7 @@ $('aYes').onclick=()=>{$('aGo').hidden=false;$('aC').classList.remove('on');let 
 let lMode='';
 function standings(mode){
   const t={};const get=p=>t[p]||(t[p]={p,pl:0,w:0,l:0,f:0,a:0});players().forEach(get);
-  all().forEach(d=>{if(d.st!=='done'||d.k==='final'||(mode&&d.mode!==mode))return;const w=winner(d);
+  all().forEach(d=>{if(d.st!=='done'||d.k!=='game'||(mode&&d.mode!==mode))return;const w=winner(d);
     const pp=pts(d);[0,1].forEach(s=>team(d,s).forEach(p=>{const r=get(p);r.pl++;r.f+=pp[s];r.a+=pp[1-s];if(w===s)r.w++;else r.l++}))});
   return Object.values(t).sort((p,q)=>q.w-p.w||(q.f-q.a)-(p.f-p.a)||q.f-p.f||p.p.localeCompare(q.p));
 }
@@ -635,16 +695,109 @@ function renderLadder(){
   seg($('lMode'),[['','All'],['1v1','1v1'],['2v2','2v2']],lMode,v=>{lMode=v;renderLadder()});
   const s=standings(lMode),any=s.some(r=>r.pl);
   $('ladder').innerHTML=s.map((r,i)=>{const df=r.f-r.a;return`<tr class="${i<4&&any?'q':''}"><td class="rk">${i+1}</td><td>${esc(r.p)}</td><td class="n">${r.pl}</td><td class="n" style="font-weight:700">${r.w}</td><td class="n">${r.l}</td><td class="n hide-s">${r.pl?Math.round(r.w/r.pl*100)+'%':'–'}</td><td class="n hide-s">${r.f}</td><td class="n hide-s">${r.a}</td><td class="n">${df>0?'+':''}${df}</td></tr>`}).join('')||'<tr><td colspan="9" class="muted">Add players to start the ladder.</td></tr>';
-  const fin=all().filter(d=>d.k==='final'),sf=fin.filter(d=>/^Semi/.test(d.label)),gf=fin.find(d=>d.label==='Grand final');
-  const ro=!canWrite||!db,b=$('finBtn');b.hidden=ro;
-  if(gf){$('finTxt').textContent=gf.st==='done'?`Champion: ${tname(gf,winner(gf))}.`:'The grand final is in the fixture list.';b.hidden=true}
-  else if(sf.length===2&&sf.every(d=>d.st==='done')){$('finTxt').textContent='Both semi-finals are done.';b.textContent='Create grand final';b.onclick=()=>{const w=sf.sort((x,y)=>x.label.localeCompare(y.label)).map(d=>team(d,winner(d)));
-    const id=newId();put(id,norm({no:0,k:'final',label:'Grand final',mode:sf[0].mode,a:w[0],b:w[1],...pick(def),sv:{t:0,n:sf[0].mode==='2v2'?2:1}}));renderAll()}}
-  else if(sf.length){$('finTxt').textContent='Semi-finals are in the fixture list. When both are done you can create the grand final here.';b.hidden=true}
-  else{const top=standings('1v1').slice(0,4);$('finTxt').textContent=`When you're ready, create 1v1 semi-finals from the current 1v1 ladder: 1st v 4th and 2nd v 3rd (${top.map(r=>r.p).join(', ')||'no players yet'}). They use your last-used format (Championship unless you've changed it).`;
-    b.textContent='Create semi-finals';b.disabled=top.filter(r=>r.pl).length<4;b.onclick=()=>{const p=standings('1v1').slice(0,4).map(r=>r.p);
-    [['Semi-final 1',p[0],p[3]],['Semi-final 2',p[1],p[2]]].forEach(([label,x,y],i)=>put(newId()+i,norm({no:0,k:'final',label,mode:'1v1',a:[x],b:[y],...pick(def),sv:{t:0,n:1}})));renderAll()}}
+  $('finCard').hidden=!!BR;
 }
+
+
+/* ---------- championship knockout ---------- */
+let BR=null; // {name,mode,f,slots:[ "A|B" | "-" ]}
+const unpack=x=>x==='-'||!x?null:String(x).split('|');
+const pack=t=>t?t.join('|'):'-';
+const roundName=(m,r,R)=>m===1?'Final':m===2?'Semi-finals':m===4?'Quarter-finals':`Round ${r+1}`;
+const roundLabel=(m,i)=>m===1?'Final':m===2?`Semi-final ${i+1}`:m===4?`Quarter-final ${i+1}`:`Round of ${m*2} · match ${i+1}`;
+function seedOrder(n){let o=[1];while(o.length<n){const k=o.length*2;o=o.flatMap(x=>[x,k+1-x])}return o}
+const cupId=(r,m)=>`cup_r${r}_m${m}`;
+function cupTree(){ // rounds[r][m] = {a,b,id,fx,win}
+  if(!BR)return[];const slots=BR.slots.map(unpack);const R=Math.log2(slots.length);const rounds=[];
+  for(let r=0;r<R;r++){const n=slots.length>>(r+1),row=[];
+    for(let m=0;m<n;m++){let a,b;
+      if(r===0){a=slots[2*m];b=slots[2*m+1]}else{a=rounds[r-1][2*m].win;b=rounds[r-1][2*m+1].win}
+      const id=cupId(r,m),fx=FX[id]?{id,...FX[id]}:null;let win;
+      const feederOpen=r>0&&[rounds[r-1][2*m],rounds[r-1][2*m+1]].map(x=>x.win===undefined);
+      if(r===0&&(!a||!b))win=a||b||null;                       // bye
+      else if(r>0&&a===null&&b===null&&!feederOpen.some(Boolean))win=null;
+      else if(r>0&&(a===null||b===null)&&!feederOpen.some(Boolean))win=a||b; // bye carried
+      else if(fx&&fx.st==='done')win=team(fx,winner(fx));
+      else win=undefined;
+      row.push({r,m,a,b,id,fx,win,bye:(r===0&&(!a||!b))||(r>0&&!feederOpen.some(Boolean)&&(a===null||b===null))});}
+    rounds.push(row)}
+  return rounds;
+}
+const same=(x,y)=>(x||[]).join('|')===(y||[]).join('|');
+function cupSync(){ // create/update fixtures once both sides are known; idempotent ids
+  if(!BR||!canWrite||!db)return;const rs=cupTree(),R=rs.length;
+  rs.forEach((row,r)=>row.forEach(x=>{
+    if(x.bye||!x.a||!x.b)return;
+    const ex=FX[x.id];
+    if(!ex)put(x.id,norm({no:-1000+r*100+x.m,k:'cup',br:{r,m:x.m},label:`${BR.name} · ${roundLabel(row.length,x.m)}`,mode:BR.mode,a:x.a,b:x.b,...BR.f,sv:{t:0,n:BR.mode==='2v2'&&BR.f.scoring==='side'?2:1}}));
+    else if(ex.st==='pend'&&!ex.h.length&&(!same(ex.a,x.a)||!same(ex.b,x.b)))put(x.id,{...ex,a:x.a,b:x.b});
+  }));
+}
+function scoreBits(fx,t){if(!fx||fx.st==='pend')return'';if(fx.bo===3){const w=setsWon(fx);const sd=fx.gs.map(g=>g[t]).join(' ');return`${w[t]}<span class="sd">${esc(sd)}</span>`}return String(fx.s[t])}
+function renderCup(){
+  const ro=!canWrite||!db;
+  $('cupEmpty').hidden=!!BR||!ro;$('cupSetup').hidden=!!BR||ro;$('cupLive').hidden=!BR;
+  if(!BR){if(!ro)renderCupSetup();return}
+  const rs=cupTree(),R=rs.length;
+  $('cupTitle').textContent=BR.name;
+  $('cupMeta').textContent=`${BR.mode} · ${BR.f.bo===3?`Best of 3 sets to ${BR.f.target}`:`First to ${BR.f.target}`} · ${BR.f.scoring==='side'?'server':'rally'}${BR.f.by2?' · win by 2':''}`;
+  $('bracket').innerHTML=rs.map((row,r)=>`<div class="round"><h3>${roundName(row.length,r,R)}</h3><div class="ms">${row.map(x=>{
+    const fx=x.fx,w=x.win,done=w!==undefined&&w!==null;
+    const tm=(t,i)=>{const nm=t?esc(t.join(' & ')):(x.bye&&r===0?'<span class="tbd">Bye</span>':'<span class="tbd">Winner of '+(r>0?roundLabel(rs[r-1].length,2*x.m+i):'')+'</span>');
+      const cls=done&&t?(same(t,w)?'w':'l'):'';return`<div class="tm ${cls}"><span class="nm">${nm}</span><span class="sv">${scoreBits(fx,i)}</span></div>`};
+    const st=x.bye?'Bye':fx?(fx.st==='done'?'Finished':fx.st==='live'?'Live':'Ready to play'):'Waiting';
+    const inner=`${tm(x.a,0)}${tm(x.b,1)}<div class="ft"><span>${esc(roundLabel(row.length,x.m))}</span><span>${st}</span></div>`;
+    return fx?`<button type="button" class="bm ${fx.st==='live'?'live':''}" data-open="${esc(x.id)}">${inner}</button>`:`<div class="bm">${inner}</div>`}).join('')}</div></div>`).join('');
+  const fin=rs[R-1]&&rs[R-1][0];const champ=fin&&fin.win;
+  $('cupChamp').hidden=!champ;if(champ)$('cupChampName').textContent=champ.join(' & ');
+  $('cupAdmin').hidden=ro;
+}
+$('bracket').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openGame(b.dataset.open)};
+/* setup */
+let cs={mode:'1v1',sel:null,seed:'ladder',f:{...pick(def)},teams:null,name:''};
+function csEntrants(){
+  const ps=players().filter(p=>cs.sel.has(p));
+  if(cs.mode==='1v1'){const t=ps.map(p=>[p]);if(cs.seed==='ladder'){const st=standings('1v1').map(r=>r.p);t.sort((x,y)=>st.indexOf(x[0])-st.indexOf(y[0]))}return t}
+  // 2v2: keep a stable random pairing until shuffled or the selection changes
+  const key=ps.slice().sort().join('|');
+  if(!cs.teams||cs.teams.key!==key){let q=ps.slice();
+    if(cs.seed==='ladder'){const st=standings('').map(r=>r.p);q.sort((x,y)=>st.indexOf(x)-st.indexOf(y));const out=[];while(q.length>1)out.push([q.shift(),q.pop()]);cs.teams={key,t:out}}
+    else{q.sort(()=>Math.random()-.5);const out=[];for(let i=0;i+1<q.length;i+=2)out.push([q[i],q[i+1]]);cs.teams={key,t:out}}}
+  return cs.teams.t;
+}
+function csSlots(){let t=csEntrants();if(cs.seed==='random'&&cs.mode==='1v1'){if(!cs.rnd||cs.rnd.key!==t.map(x=>x[0]).sort().join('|')){cs.rnd={key:t.map(x=>x[0]).sort().join('|'),t:t.slice().sort(()=>Math.random()-.5)}}t=cs.rnd.t}
+  if(t.length<2)return null;let n=2;while(n<t.length)n*=2;const order=seedOrder(n);return order.map(sd=>t[sd-1]||null)}
+function renderCupSetup(){
+  if(!cs.touched)cs.sel=new Set(players());
+  seg($('cMode'),[['1v1','1v1 singles'],['2v2','2v2 doubles']],cs.mode,v=>{cs.mode=v;cs.teams=null;renderCupSetup()});
+  $('cWhoLab').textContent=cs.mode==='2v2'?"Who's in (paired into teams)":"Who's in";
+  $('cPlayers').innerHTML=players().map(n=>`<label class="chk"><input type="checkbox" value="${esc(n)}" ${cs.sel.has(n)?'checked':''}>${esc(n)}</label>`).join('');
+  seg($('cSeed'),[['ladder','By ladder'],['random','Random draw']],cs.seed,v=>{cs.seed=v;cs.teams=null;cs.rnd=null;renderCupSetup()});
+  $('cSeedHelp').textContent=cs.seed==='ladder'?(cs.mode==='1v1'?'Top of the 1v1 ladder plays the bottom; the top two seeds can only meet in the final.':'Teams pair the strongest with the weakest on the ladder, then are seeded.'):'Everyone is drawn at random.';
+  presetSeg($('cPreset'),cs.f,p=>{Object.assign(cs.f,p.f);renderCupSetup()},false);
+  seg($('cBo'),boOpts,cs.f.bo,v=>{cs.f.bo=Number(v);renderCupSetup()});
+  seg($('cTarget'),tOpts.map(([v,l])=>[v,'To '+l]),cs.f.target,v=>{cs.f.target=Number(v);renderCupSetup()});
+  seg($('cScoring'),SCORING,cs.f.scoring,v=>{cs.f.scoring=v;renderCupSetup()});
+  seg($('cBy2'),bOpts,cs.f.by2?'1':'0',v=>{cs.f.by2=v==='1';renderCupSetup()});
+  const sl=csSlots(),cnt=csEntrants().length;
+  if(!sl){$('cPreview').innerHTML=`<li class="muted">Tick at least ${cs.mode==='2v2'?4:2} players.</li>`;$('cStart').disabled=true;$('cPrevLab').textContent='First round';}
+  else{const n=sl.length/2;$('cPrevLab').textContent=`${roundName(n,0,0)} · ${cnt} ${cs.mode==='2v2'?'teams':'players'}${sl.length>cnt?` · ${sl.length-cnt} bye${sl.length-cnt>1?'s':''}`:''}`;
+    $('cPreview').innerHTML=[...Array(n)].map((_,m)=>{const a=sl[2*m],b=sl[2*m+1];const nm=t=>t?esc(t.join(' & ')):'<span class="tbd">Bye</span>';return`<li><span class="t" style="width:auto;min-width:2.2em">${m+1}</span><span style="flex:1">${nm(a)} <span class="muted">v</span> ${nm(b)}</span></li>`}).join('');
+    $('cStart').disabled=false}
+  $('cShuffle').hidden=cs.seed!=='random'&&cs.mode==='1v1';
+  if(cs.mode==='2v2'&&cnt*2<cs.sel.size)$('cErr').textContent=`${cs.sel.size-cnt*2} player sits out to make even teams.`;else $('cErr').textContent='';
+}
+$('cPlayers').onchange=e=>{const c=e.target;cs.touched=true;if(c.checked)cs.sel.add(c.value);else cs.sel.delete(c.value);renderCupSetup()};
+$('cAll').onclick=()=>{cs.touched=true;cs.sel=new Set(players());renderCupSetup()};
+$('cNone').onclick=()=>{cs.touched=true;cs.sel=new Set();renderCupSetup()};
+$('cShuffle').onclick=()=>{cs.teams=null;cs.rnd=null;if(cs.mode==='2v2'&&cs.seed==='ladder')cs.seed='random';renderCupSetup()};
+$('cStart').onclick=()=>{const sl=csSlots();if(!sl)return;
+  const b={name:($('cName').value.trim()||'Championship').slice(0,40),mode:cs.mode,f:{...cs.f},slots:sl.map(pack),at:Date.now()};
+  BR={...b,slots:b.slots};save('cup/bracket',b);cupSync();renderAll()};
+$('cEnd').onclick=()=>{$('cEnd').hidden=true;$('cEndC').classList.add('on')};
+$('cEndNo').onclick=()=>{$('cEnd').hidden=false;$('cEndC').classList.remove('on')};
+$('cEndYes').onclick=()=>{$('cEnd').hidden=false;$('cEndC').classList.remove('on');
+  all().filter(d=>d.k==='cup').forEach(d=>{if(cur===d.id)cur=null;del(d.id)});BR=null;save('cup/bracket',{__del:true});renderAll()};
 
 /* ---------- players ---------- */
 function saveRoster(list){ROSTER=list;save('players/roster',{names:list,at:Date.now()});renderAll()}
@@ -657,10 +810,10 @@ function renderPlayers(){const ro=!canWrite||!db;$('addPl').hidden=ro;
     return`<div class="pl"><span>${esc(n)} <span class="small muted">· ${g} fixture${g===1?'':'s'}</span></span>${ro?'':`<span><button type="button" data-rm="${esc(n)}">Remove</button><span class="confirm"><button type="button" data-rmyes="${esc(n)}">Remove from list</button></span></span>`}</div>`}).join('')||'<p class="muted">No players yet.</p>';
 }
 
-function renderAll(){if($('v-new').classList.contains('on'))renderNew();renderPlay();renderFixtures();renderApply();renderLadder();renderPlayers();if(!$('genCard').hidden)renderGen()}
+function renderAll(){cupSync();renderCup();if($('v-new').classList.contains('on'))renderNew();renderPlay();renderFixtures();renderApply();renderLadder();renderPlayers();if(!$('genCard').hidden)renderGen()}
 
 /* ---------- routing ---------- */
-const VIEWS=['play','fixtures','new','ladder','players','rules'];
+const VIEWS=['play','fixtures','new','ladder','cup','players','rules'];
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'play';
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
@@ -698,7 +851,9 @@ renderAll();route();
     const v=snap.val()||{};const n={};const fx=v.fixtures||{};
     Object.keys(fx).forEach(id=>n[id]=norm(fx[id]));
     Object.keys(q).forEach(p=>{if(p.startsWith('fixtures/')&&q[p].busy){const k=p.slice(9);if(FX[k])n[k]=FX[k]}});
-    FX=n;const r=v.roster&&v.roster.names;ROSTER=r?Object.values(r).map(String):null;
+    FX=n;{const bk=v.cup&&v.cup.bracket;BR=bk&&bk.slots?{name:String(bk.name||'Championship'),mode:bk.mode==='2v2'?'2v2':'1v1',f:pick(norm(bk.f||{})),slots:Object.values(bk.slots).map(String)}:null;
+      if(BR&&(BR.slots.length<2||(BR.slots.length&(BR.slots.length-1))))BR=null}
+    const r=v.roster&&v.roster.names;ROSTER=r?Object.values(r).map(String):null;
     if(cur&&!FX[cur])cur=null;renderAll();
   },()=>{$('offNote').hidden=false;syncState('err','Can’t read scores')});
 })();
